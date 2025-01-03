@@ -1,0 +1,134 @@
+name: Autograding Tests
+'on':
+  - push
+  - repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Resolve Project Maven Dependencies
+        run: test -f pom.xml && mvn dependency:go-offline dependency:resolve-plugins || true
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Test Get Nth
+        id: test-get-nth
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Get Nth
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testGetNth test
+          timeout: 10
+          max-score: 9
+      - name: Test Get Nth With Invalid Index
+        id: test-get-nth-with-invalid-index
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Get Nth With Invalid Index
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testGetNthWithInvalidIndex test
+          timeout: 10
+          max-score: 9
+      - name: Test Get Count With Nulls
+        id: test-get-count-with-nulls
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Get Count With Nulls
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testGetCountWithNulls test
+          timeout: 10
+          max-score: 9
+      - name: Test Is Empty
+        id: test-is-empty
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Is Empty
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testIsEmpty test
+          timeout: 10
+          max-score: 9
+      - name: Test Delete Head
+        id: test-delete-head
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Delete Head
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testDeleteHead test
+          timeout: 10
+          max-score: 9
+
+      - name: Test Delete Tail
+        id: test-delete-tail
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Delete Tail
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testDeleteTail test
+          timeout: 10
+          max-score: 9
+      - name: Test Contains
+        id: test-contains
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Contains
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testContains test
+          timeout: 10
+          max-score: 9
+      - name: Test ToString
+        id: test-tostring
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test ToString
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testToString test
+          timeout: 10
+          max-score: 8
+      - name: Test Insert Nth
+        id: test-insert-nth
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Insert Nth
+          setup-command: mvn compile
+          command: mvn -Dtest=SinglyLinkedListTest#testInsertNth test
+          timeout: 10
+          max-score: 9
+
+      - name: Test Checkstyle
+        id: test-checkstyle
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Checkstyle
+          setup-command: ''
+          command: mvn checkstyle:check
+          timeout: 10
+          max-score: 20
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          TEST-GET-NTH_RESULTS: "${{steps.test-get-nth.outputs.result}}"
+          TEST-GET-NTH-WITH-INVALID-INDEX_RESULTS: "${{steps.test-get-nth-with-invalid-index.outputs.result}}"
+          TEST-GET-COUNT-WITH-NULLS_RESULTS: "${{steps.test-get-count-with-nulls.outputs.result}}"
+          TEST-IS-EMPTY_RESULTS: "${{steps.test-is-empty.outputs.result}}"
+          TEST-DELETE-HEAD_RESULTS: "${{steps.test-delete-head.outputs.result}}"
+          TEST-DELETE-TAIL_RESULTS: "${{steps.test-delete-tail.outputs.result}}"
+          TEST-CONTAINS_RESULTS: "${{steps.test-contains.outputs.result}}"
+          TEST-TOSTRING_RESULTS: "${{steps.test-tostring.outputs.result}}"
+          TEST-INSERT-NTH_RESULTS: "${{steps.test-insert-nth.outputs.result}}"
+          TEST-CHECKSTYLE_RESULTS: "${{steps.test-checkstyle.outputs.result}}"
+        with:
+          runners: test-get-nth,test-get-nth-with-invalid-index,test-get-count-with-nulls,test-is-empty,test-delete-head,test-delete-tail,test-contains,test-tostring,test-insert-nth,test-checkstyle
